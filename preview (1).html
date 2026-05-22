@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Đề Thi Trắc Nghiệm - Phương Pháp Newton</title>
+
+<!-- MathJax -->
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(','\\)'], ['$', '$']]
+  }
+};
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+    background:#eef3fb;
+    color:#222;
+    line-height:1.6;
+}
+
+header{
+    background:linear-gradient(135deg,#003c8f,#0077ff);
+    color:white;
+    padding:35px;
+    text-align:center;
+}
+
+header h1{
+    margin:0;
+    font-size:42px;
+}
+
+header p{
+    margin-top:10px;
+    font-size:18px;
+}
+
+.container{
+    width:95%;
+    max-width:1250px;
+    margin:auto;
+    padding:20px;
+}
+
+.info-box{
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    margin-bottom:25px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+.score-box{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:white;
+    padding:16px;
+    border-radius:15px;
+    margin-bottom:25px;
+    font-size:22px;
+    font-weight:bold;
+    color:#003c8f;
+    box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+.question-card{
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    margin-bottom:25px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+.question-title{
+    font-size:23px;
+    font-weight:bold;
+    color:#003c8f;
+    margin-bottom:15px;
+}
+
+.level{
+    display:inline-block;
+    padding:6px 14px;
+    border-radius:999px;
+    color:white;
+    font-size:14px;
+    margin-bottom:15px;
+}
+
+.easy{
+    background:#2ecc71;
+}
+
+.medium{
+    background:#f39c12;
+}
+
+.hard{
+    background:#e74c3c;
+}
+
+.option{
+    background:#f2f5fa;
+    padding:14px;
+    border-radius:12px;
+    margin:10px 0;
+    cursor:pointer;
+    border:2px solid transparent;
+    transition:0.25s;
+}
+
+.option:hover{
+    background:#dce8ff;
+}
+
+.correct{
+    background:#c8ffd3 !important;
+    border-color:#2ecc71 !important;
+}
+
+.wrong{
+    background:#ffd6d6 !important;
+    border-color:#e74c3c !important;
+}
+
+.disabled{
+    pointer-events:none;
+}
+
+.answer-box{
+    display:none;
+    margin-top:18px;
+    background:#eef6ff;
+    padding:18px;
+    border-radius:14px;
+    border-left:6px solid #0077ff;
+}
+
+.answer-box h4{
+    margin-top:0;
+    color:#003c8f;
+}
+
+.tip-box{
+    margin-top:12px;
+    background:#fff9db;
+    padding:14px;
+    border-radius:12px;
+    border-left:5px solid #f1c40f;
+}
+
+.download-btn{
+    display:inline-block;
+    background:#003c8f;
+    color:white;
+    padding:14px 24px;
+    border-radius:12px;
+    text-decoration:none;
+    font-size:18px;
+    margin-top:15px;
+}
+
+.download-btn:hover{
+    background:#002d6e;
+}
+
+footer{
+    text-align:center;
+    padding:35px;
+    color:#666;
+}
+
+.math{
+    overflow-x:auto;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>PHƯƠNG PHÁP NEWTON</h1>
+    <p>20 câu trắc nghiệm tương tác • Có lời giải • Có mẹo làm nhanh</p>
+</header>
+
+<div class="container">
+
+<div class="score-box">
+    Điểm hiện tại:
+    <span id="score">0</span> / 20
+</div>
+
+<div class="info-box">
+    <h2>📘 Cấu trúc đề thi</h2>
+
+    <ul>
+        <li>5 câu lý thuyết</li>
+        <li>5 câu dễ</li>
+        <li>5 câu trung bình</li>
+        <li>5 câu khó</li>
+    </ul>
+
+    <p>
+        ✅ Chọn đáp án để làm bài <br>
+        🟢 Đúng → hiện màu xanh <br>
+        🔴 Sai → hiện màu đỏ <br>
+        📖 Có lời giải chi tiết + mẹo Casio
+    </p>
+
+    <a href="#" class="download-btn" id="downloadBtn">
+        ⬇ Tải file HTML
+    </a>
+</div>
+
+<div id="quiz"></div>
+
+</div>
+
+<footer>
+    “Sai số hôm nay sửa lại ngày mai – lặp lại đến khi đủ gần.”
+</footer>
+
+<script>
+
+const questions = [
+
+/* =========================
+   5 CÂU LÝ THUYẾT
+========================= */
+
+{
+difficulty:"easy",
+question:"Công thức Newton để tìm nghiệm của \\(f(x)=0\\) là gì?",
+options:[
+"\\(x_{n+1}=x_n+\\frac{f(x_n)}{f'(x_n)}\\)",
+"\\(x_{n+1}=x_n-f(x_n)f'(x_n)\\)",
+"\\(x_{n+1}=x_n-\\frac{f(x_n)}{f'(x_n)}\\)",
+"\\(x_{n+1}=\\frac{f(x_n)}{f'(x_n)}\\)"
+],
+answer:2,
+explain:"Đây là công thức chuẩn của Newton–Raphson.",
+tip:"Hãy nhớ: nghiệm mới = nghiệm cũ - sai số / độ dốc."
+},
+
+{
+difficulty:"easy",
+question:"Ý nghĩa hình học của phương pháp Newton là gì?",
+options:[
+"Giao điểm với trục tung",
+"Giao điểm của tiếp tuyến với trục hoành",
+"Tìm cực đại",
+"Tìm đạo hàm"
+],
+answer:1,
+explain:"Mỗi bước Newton dùng tiếp tuyến để xấp xỉ nghiệm.",
+tip:"Tiếp tuyến luôn là linh hồn của Newton."
+},
+
+{
+difficulty:"easy",
+question:"Phương pháp Newton có tốc độ hội tụ:",
+options:[
+"Bậc 1",
+"Bậc 2",
+"Bậc 3",
+"Không hội tụ"
+],
+answer:1,
+explain:"Newton hội tụ bậc 2 nên rất nhanh.",
+tip:"Số chữ số đúng thường tăng gấp đôi."
+},
+
+{
+difficulty:"medium",
+question:"Newton có thể thất bại khi:",
+options:[
+"\\(f(x)=0\\)",
+"\\(f'(x)=0\\)",
+"\\(x>0\\)",
+"\\(x<0\\)"
+],
+answer:1,
+explain:"Nếu đạo hàm bằng 0 thì mẫu số bằng 0.",
+tip:"Đạo hàm ở mẫu → không được bằng 0."
+},
+
+{
+difficulty:"medium",
+question:"Trong AI, gradient descent liên quan tới Newton vì:",
+options:[
+"Đều dùng ma trận",
+"Đều cập nhật trọng số bằng sai số",
+"Đều dùng tích phân",
+"Không liên quan"
+],
+answer:1,
+explain:"Gradient descent là dạng đơn giản hóa của tối ưu Newton.",
+tip:"AI = tối ưu trọng số."
+},
+
+/* =========================
+   5 CÂU DỄ
+========================= */
+
+{
+difficulty:"easy",
+question:"Cho \\(f(x)=x^2-2\\), \\(x_1=1\\). Tính \\(x_2\\).",
+options:[
+"1.5",
+"2",
+"1",
+"0.5"
+],
+answer:0,
+explain:"\\(x_2=1-\\frac{1^2-2}{2\\cdot1}=1+\\frac12=1.5\\)",
+tip:"Bài căn bậc hai rất hay xuất hiện."
+},
+
+{
+difficulty:"easy",
+question:"Cho \\(f(x)=x^2-4\\), \\(x_1=3\\). Tính \\(x_2\\).",
+options:[
+"2.1",
+"2.5",
+"3",
+"1"
+],
+answer:0,
+explain:"\\(x_2=3-\\frac{9-4}{6}=3-\\frac56=2.1667\\approx2.1\\)",
+tip:"Nhẩm gần đúng nhanh."
+},
+
+{
+difficulty:"easy",
+question:"Nếu máy Casio đã nhập công thức Newton xong, muốn lặp tiếp ta bấm:",
+options:[
+"SHIFT",
+"AC",
+"=",
+"DEL"
+],
+answer:2,
+explain:"Chỉ cần bấm '=' liên tục.",
+tip:"Casio tự dùng Ans."
+},
+
+{
+difficulty:"easy",
+question:"Cho \\(f(x)=x^3\\). Đạo hàm là:",
+options:[
+"\\(3x\\)",
+"\\(x^2\\)",
+"\\(3x^2\\)",
+"\\(x^3\\)"
+],
+answer:2,
+explain:"Đạo hàm của \\(x^n\\) là \\(nx^{n-1}\\).",
+tip:"Giảm số mũ xuống 1."
+},
+
+{
+difficulty:"medium",
+question:"Newton dùng để:",
+options:[
+"Tìm nghiệm xấp xỉ",
+"Tìm tích phân",
+"Tìm giới hạn",
+"Tìm ma trận nghịch đảo"
+],
+answer:0,
+explain:"Newton giải phương trình phi tuyến gần đúng.",
+tip:"Newton = approximation."
+},
+
+/* =========================
+   5 CÂU TRUNG BÌNH
+========================= */
+
+{
+difficulty:"medium",
+question:"Cho \\(f(x)=x^3-2\\), \\(x_1=1\\). Tính \\(x_2\\).",
+options:[
+"1.333",
+"1.5",
+"2",
+"0.5"
+],
+answer:0,
+explain:"\\(x_2=1-\\frac{1-2}{3}=1+\\frac13=1.333\\)",
+tip:"Bài dạng \\(x^3-a\\) rất phổ biến."
+},
+
+{
+difficulty:"medium",
+question:"Cho \\(f(x)=x^2-5\\), \\(x_1=2\\). Tính \\(x_2\\).",
+options:[
+"2.25",
+"2.5",
+"3",
+"1.5"
+],
+answer:0,
+explain:"\\(x_2=2-\\frac{4-5}{4}=2+0.25=2.25\\)",
+tip:"Newton cực mạnh trong tính căn."
+},
+
+{
+difficulty:"medium",
+question:"Nếu đạo hàm rất nhỏ thì bước Newton sẽ:",
+options:[
+"Rất nhỏ",
+"Không đổi",
+"Rất lớn",
+"Bằng 0"
+],
+answer:2,
+explain:"Mẫu số nhỏ làm phân thức lớn.",
+tip:"Chia cho số nhỏ → giá trị lớn."
+},
+
+{
+difficulty:"medium",
+question:"Trong AI, \\(\\eta\\) thường gọi là:",
+options:[
+"Gradient",
+"Loss",
+"Learning rate",
+"Hessian"
+],
+answer:2,
+explain:"\\(\\eta\\) là tốc độ học.",
+tip:"Learning rate quyết định bước nhảy."
+},
+
+{
+difficulty:"medium",
+question:"Newton hội tụ nhanh khi:",
+options:[
+"Điểm đầu gần nghiệm",
+"Điểm đầu rất xa",
+"Đạo hàm bằng 0",
+"Hàm không liên tục"
+],
+answer:0,
+explain:"Điểm xuất phát càng gần nghiệm càng tốt.",
+tip:"Good initial guess."
+},
+
+/* =========================
+   5 CÂU KHÓ
+========================= */
+
+{
+difficulty:"hard",
+question:"Cho \\(f(x)=x^3-x-1\\), \\(x_1=1.5\\). Tính gần đúng \\(x_2\\).",
+options:[
+"1.3478",
+"1.2",
+"1.7",
+"0.9"
+],
+answer:0,
+explain:"\\(x_2=1.5-\\frac{1.5^3-1.5-1}{3(1.5)^2-1}\\approx1.3478\\)",
+tip:"Bấm Casio theo đúng thứ tự."
+},
+
+{
+difficulty:"hard",
+question:"Cho \\(f(x)=x^5-2x-5\\), \\(x_1=2\\). Tính \\(x_2\\).",
+options:[
+"1.705",
+"2.5",
+"1.2",
+"0.7"
+],
+answer:0,
+explain:"\\(x_2=2-\\frac{32-4-5}{80-2}=1.705\\)",
+tip:"Tính riêng tử và mẫu để tránh sai."
+},
+
+{
+difficulty:"hard",
+question:"Newton cho tối ưu dùng:",
+options:[
+"Đạo hàm bậc nhất",
+"Đạo hàm bậc hai",
+"Tích phân",
+"Chuỗi Fourier"
+],
+answer:1,
+explain:"Newton optimization dùng Hessian.",
+tip:"Bậc hai → Hessian."
+},
+
+{
+difficulty:"hard",
+question:"Nếu \\(f'(x_n)\\) đổi dấu liên tục, Newton có thể:",
+options:[
+"Hội tụ rất nhanh",
+"Dao động",
+"Luôn đúng",
+"Không tính được"
+],
+answer:1,
+explain:"Tiếp tuyến có thể nhảy qua lại quanh nghiệm.",
+tip:"Đồ thị zigzag → nghiệm dao động."
+},
+
+{
+difficulty:"hard",
+question:"Cho \\(f(x)=x^2-10\\), \\(x_1=3\\). Sau 1 bước Newton thu được:",
+options:[
+"3.1667",
+"3.5",
+"2.8",
+"4"
+],
+answer:0,
+explain:"\\(x_2=3-\\frac{9-10}{6}=3+\\frac16=3.1667\\)",
+tip:"Newton cực nhanh để tính căn \\(\\sqrt{10}\\)."
+}
+
+];
+
+const quiz = document.getElementById("quiz");
+let score = 0;
+
+questions.forEach((q,index)=>{
+
+    const card = document.createElement("div");
+    card.className = "question-card";
+
+    card.innerHTML = `
+        <div class="level ${q.difficulty}">
+            ${q.difficulty.toUpperCase()}
+        </div>
+
+        <div class="question-title">
+            Câu ${index+1}: ${q.question}
+        </div>
+
+        <div class="options"></div>
+
+        <div class="answer-box" id="answer-${index}">
+            <h4>📖 Giải thích</h4>
+            <p>${q.explain}</p>
+
+            <div class="tip-box">
+                <strong>⚡ Mẹo làm nhanh:</strong><br>
+                ${q.tip}
+            </div>
+        </div>
+    `;
+
+    const optionsDiv = card.querySelector(".options");
+
+    q.options.forEach((opt,i)=>{
+
+        const btn = document.createElement("div");
+        btn.className = "option";
+        btn.innerHTML = `<strong>${String.fromCharCode(65+i)}.</strong> ${opt}`;
+
+        btn.addEventListener("click",()=>{
+
+            const allOptions = optionsDiv.querySelectorAll(".option");
+
+            allOptions.forEach(o=>o.classList.add("disabled"));
+
+            if(i===q.answer){
+
+                btn.classList.add("correct");
+
+                score++;
+
+                document.getElementById("score").innerText = score;
+
+            }else{
+
+                btn.classList.add("wrong");
+
+                allOptions[q.answer].classList.add("correct");
+            }
+
+            document.getElementById(`answer-${index}`).style.display="block";
+
+            if(window.MathJax){
+                MathJax.typesetPromise();
+            }
+
+        });
+
+        optionsDiv.appendChild(btn);
+
+    });
+
+    quiz.appendChild(card);
+
+});
+
+if(window.MathJax){
+    MathJax.typesetPromise();
+}
+
+/* DOWNLOAD HTML */
+
+document.getElementById("downloadBtn").addEventListener("click", function(){
+
+    const htmlContent = document.documentElement.outerHTML;
+
+    const blob = new Blob([htmlContent], {type:"text/html"});
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+
+    link.download = "de-thi-phuong-phap-newton.html";
+
+    link.click();
+
+});
+
+</script>
+
+</body>
+</html>
